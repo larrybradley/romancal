@@ -626,6 +626,9 @@ def test_l3_source_catalog(
         assert np.max(cat["y_centroid"]) < 100.0
         assert np.any(cat["ra"])
         assert np.any(cat["dec"])
+        # mosaics have no dq or dq2 arrays
+        assert not np.any(cat["image_flags"])
+        assert not np.any(cat["image_flags2"])
 
 
 def test_centroid_errors_and_sky_orientation(image_model, function_jail):
