@@ -411,6 +411,10 @@ class RomanSourceCatalog:
         if dq is not None:
             labels = self.segment_img.data.ravel()
             m = labels > 0
+            if self.mask is not None:
+                # forced segmentation maps can include masked (e.g.,
+                # DO_NOT_USE) pixels, so exclude them explicitly
+                m &= ~self.mask.ravel()
             # segment_img.labels is sorted, so searchsorted maps each
             # labeled pixel onto its row in the output catalog
             index = np.searchsorted(self.segment_img.labels, labels[m])

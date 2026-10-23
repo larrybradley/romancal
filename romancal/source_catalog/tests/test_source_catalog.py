@@ -1220,3 +1220,35 @@ def test_l2_catalog_image_flags_dtype_follows_schema(
         flags = np.asarray(catalog[column])
         assert flags.dtype == dtype
         assert (flags.view(np.uint32) == 1 << 31).all()
+
+
+def test_forced_catalog_image_flags(image_model, function_jail):
+    """
+    Forced image_flags exclude masked pixels within forced segments.
+    """
+    image_model.dq = np.zeros(image_model.data.shape, dtype=np.uint32)
+    SourceCatalogStep.call(
+        image_model,
+        bkg_boxsize=50,
+        kernel_fwhm=2.0,
+        snr_threshold=5,
+        npixels=10,
+        save_results=True,
+        output_file="source_cat.asdf",
+    )
+    with rdm.open("source_segm.asdf") as segm:
+        segm_data = np.asarray(segm.data)
+        label = segm_data.max()
+        yy, xx = np.nonzero(segm_data == label)
+
+    # flag two pixels of the same segment, one of them DO_NOT_USE
+    image_model.dq[yy[0], xx[0]] = pixel.DO_NOT_USE
+    image_model.dq[yy[1], xx[1]] = pixel.NO_LIN_CORR
+
+    result, _ = _call_forced(image_model, "source_segm.asdf")
+    catalog = result.source_catalog
+    flags = catalog["image_flags"]
+    idx = catalog["label"] == label
+    assert_equal(flags[idx], int(pixel.NO_LIN_CORR))
+    assert not flags[~idx].any()
+    assert not catalog["image_flags2"].any()
