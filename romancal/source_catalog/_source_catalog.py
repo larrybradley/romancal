@@ -427,8 +427,8 @@ class RomanSourceCatalog:
         """
         Data quality bit flag.
 
-        Non-zero if a pixel within the segment was flagged in one of the
-        input images.  Zero for models that carry no ``dq`` array.
+        Non-zero if a pixel within the segment was flagged in the input
+        image.  Zero for models that carry no ``dq`` array.
         """
         return self._segment_flags(self.model.get("dq", None), "image_flags")
 
@@ -438,8 +438,8 @@ class RomanSourceCatalog:
         Extra data quality bit flag.
 
         The ``dq2`` counterpart of `image_flags`.  Non-zero if a pixel
-        within the segment was flagged in ``dq2`` in one of the
-        input images.
+        within the segment was flagged in ``dq2``.  Zero for models that
+        carry no ``dq2`` array.
         """
         return self._segment_flags(self.model.get("dq2", None), "image_flags2")
 

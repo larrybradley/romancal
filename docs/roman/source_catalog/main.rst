@@ -303,12 +303,15 @@ The ``warning_flags`` column contains the following bit flags:
     weight of 0
 
 The ``image_flags`` column contains the bitwise ``or`` of the ``dq`` flags
-of every pixel in the source segment, using the flags listed in
-:ref:`data_quality_flags`. Pixels with ``DO_NOT_USE`` set are not
-included in segments, so their flags do not propagate to
-``image_flags``.  The ``image_flags2`` column is treated analogously,
-using the ``dq2`` array and the flags listed in
-:ref:`extra_data_quality_flags`.
+of the unmasked pixels in the source segment, using the flags listed in
+:ref:`data_quality_flags`. Pixels with ``DO_NOT_USE`` set are masked, so
+their flags do not propagate to ``image_flags``. The ``image_flags2``
+column is treated analogously, using the ``dq2`` array and the flags
+listed in :ref:`extra_data_quality_flags`. Both columns are zero for L3
+catalogs, which have no ``dq`` or ``dq2`` arrays.
+
+Both columns are stored as 32-bit signed integers, so a source with bit
+31 set has a negative value. Test individual bits rather than the sign.
 
 The ``psf_flags`` column contains the following bit flags defined by the
 :external+photutils:py:class:`photutils.psf.PSFPhotometry` class:
