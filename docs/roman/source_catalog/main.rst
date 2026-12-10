@@ -134,12 +134,14 @@ in arcsec. The centroid errors are zero where the input errors are zero.
 They are NaN where the input errors are NaN or where the source is
 completely masked.
 
-The PSF sky position errors (``ra_psf_err`` and ``dec_psf_err``) are
-calculated by the photutils ``PSFPhotometry`` class. It transforms the
+The PSF sky positions (``ra_psf`` and ``dec_psf``) and their errors
+(``ra_psf_err`` and ``dec_psf_err``) are calculated by the photutils
+``PSFPhotometry`` class. The sky positions are the WCS transforms of
+the fitted pixel positions. The errors are computed by transforming the
 covariance matrix of each fitted pixel position (``x_psf_err``,
 ``y_psf_err``, and the covariance of the fitted x and y positions) to
-the sky with the WCS Jacobian evaluated at the source. The errors are
-the great-circle errors along the Right Ascension and Declination
+the sky with the WCS Jacobian evaluated at the source. They are the
+great-circle errors along the Right Ascension and Declination
 directions in arcsec.
 
 For the sizes, only the area of the local pixel is accounted for, not
