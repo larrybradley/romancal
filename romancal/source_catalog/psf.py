@@ -746,7 +746,8 @@ class _PSFCatalog:
             warnings.simplefilter("ignore", RuntimeWarning)
             warnings.simplefilter("ignore", AstropyUserWarning)
 
-            # The WCS adds the sky position errors to the results.
+            # The WCS adds the sky positions and their errors to the
+            # results.
             wcs = None if self.fixed_positions else self.model.meta.wcs
             results = psfphot(
                 data=self.model.data,
@@ -772,23 +773,10 @@ class _PSFCatalog:
 
             setattr(self, f"{self.prefix}{new_name}", value)
 
-    @lazyproperty
-    def _sky_psf(self):
-        """
-        The pixel coordinates of the fitted-PSF pixel position.
-        """
-        return self.model.meta.wcs.pixel_to_world(self.x_psf, self.y_psf)
-
-    @lazyproperty
-    def ra_psf(self):
-        """
-        Right Ascension of the fitted-PSF pixel position.
-        """
-        return self._sky_psf.ra
-
-    @lazyproperty
-    def dec_psf(self):
-        """
-        Declination of the fitted-PSF pixel position.
-        """
-        return self._sky_psf.dec
+        # The sky coordinates of the fitted-PSF position, computed by
+        # photutils from the fitted pixel position. They are kept in
+        # double precision.
+        if not self.fixed_positions:
+            sky_position = results["sky_position"]
+            setattr(self, f"{self.prefix}ra_psf", sky_position.ra)
+            setattr(self, f"{self.prefix}dec_psf", sky_position.dec)
