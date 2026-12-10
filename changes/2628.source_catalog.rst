@@ -1,0 +1,1 @@
+Use the photutils ``PSFPhotometry`` sky position errors for ``ra_psf_err`` and ``dec_psf_err``, which include the covariance of the fitted x and y positions. The minimum required version of photutils is now 3.2.
