@@ -18,7 +18,7 @@ dependencies = [
     "numpy>=2.0",
     "scipy>=1.15.0,<2",
     "requests>=2.32.3",
-    "photutils>=3.1,<4",
+    "photutils>=3.2,<4",
     "pyarrow>=16.0",
     "pandas>=2.2.2",  # for Table.read(...) support in astropy for parquet files
     # Between the intermediate and build releases we want to keep

@@ -135,9 +135,12 @@ They are NaN where the input errors are NaN or where the source is
 completely masked.
 
 The PSF sky position errors (``ra_psf_err`` and ``dec_psf_err``) are
-constructed from the fitted pixel position errors (``x_psf_err`` and ``y_psf_err``),
-transformed to sky coordinates using the WCS Jacobian evaluated at each source.  The covariance
-between the fitted x and y positions is neglected.
+calculated by the photutils ``PSFPhotometry`` class. It transforms the
+covariance matrix of each fitted pixel position (``x_psf_err``,
+``y_psf_err``, and the covariance of the fitted x and y positions) to
+the sky with the WCS Jacobian evaluated at the source. The errors are
+the great-circle errors along the Right Ascension and Declination
+directions in arcsec.
 
 For the sizes, only the area of the local pixel is accounted for, not
 its shape. Where pixels are not square, the sky-frame axis lengths carry
