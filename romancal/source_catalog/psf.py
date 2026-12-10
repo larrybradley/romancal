@@ -22,8 +22,6 @@ from photutils.psf import (
 )
 from scipy.ndimage import map_coordinates
 
-from romancal.source_catalog._wcs_utils import pixel_to_sky_errors
-
 log = logging.getLogger(__name__)
 log.setLevel(logging.DEBUG)
 
@@ -664,7 +662,7 @@ class _PSFCatalog:
         """
         names = list(self._name_map.values())
         if not self.fixed_positions:
-            names.extend(["ra_psf", "dec_psf", "ra_psf_err", "dec_psf_err"])
+            names.extend(["ra_psf", "dec_psf"])
         return tuple(f"{self.prefix}{name}" for name in names)
 
     @lazyproperty
@@ -702,6 +700,11 @@ class _PSFCatalog:
             name_map["x_err"] = "x_psf_err"
             name_map["y_fit"] = "y_psf"
             name_map["y_err"] = "y_psf_err"
+            # The sky position errors (great-circle angles in arcsec)
+            # from photutils include the covariance of the fitted x and
+            # y positions.
+            name_map["sky_position_lon_err"] = "ra_psf_err"
+            name_map["sky_position_lat_err"] = "dec_psf_err"
         name_map["flux_fit"] = "psf_flux"
         name_map["flux_err"] = "psf_flux_err"
         name_map["reduced_chi2"] = "psf_gof"
@@ -743,11 +746,14 @@ class _PSFCatalog:
             warnings.simplefilter("ignore", RuntimeWarning)
             warnings.simplefilter("ignore", AstropyUserWarning)
 
+            # The WCS adds the sky position errors to the results.
+            wcs = None if self.fixed_positions else self.model.meta.wcs
             results = psfphot(
                 data=self.model.data,
                 error=self.model.err,
                 mask=self.mask,
                 init_params=init_params,
+                wcs=wcs,
             )
 
         # Set these columns as attributes of this instance
@@ -786,33 +792,3 @@ class _PSFCatalog:
         Declination of the fitted-PSF pixel position.
         """
         return self._sky_psf.dec
-
-    @lazyproperty
-    def _sky_psf_err(self):
-        """
-        The (East, North) errors of the fitted-PSF sky position, in
-        arcsec.
-        """
-        east_err, north_err = pixel_to_sky_errors(
-            self.model.meta.wcs,
-            self.x_psf.value,
-            self.y_psf.value,
-            self.x_psf_err.value,
-            self.y_psf_err.value,
-        )
-        return east_err.astype(np.float32), north_err.astype(np.float32)
-
-    @lazyproperty
-    def ra_psf_err(self):
-        """
-        The uncertainty in ra_psf, as a great-circle angle (i.e.,
-        including the cos(dec) factor).
-        """
-        return self._sky_psf_err[0]
-
-    @lazyproperty
-    def dec_psf_err(self):
-        """
-        The uncertainty in dec_psf.
-        """
-        return self._sky_psf_err[1]
