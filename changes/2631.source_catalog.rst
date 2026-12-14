@@ -1,0 +1,3 @@
+Measure ``kron_nomask_flux`` with the photutils ``kron_photometry``
+``aperture_mask_method`` keyword instead of temporarily changing the
+catalog's aperture_mask_method. The flux is unchanged.
